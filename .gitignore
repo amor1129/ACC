@@ -1,0 +1,31 @@
+# Participant-level data are never committed
+data/*
+!data/README.md
+outputs/
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.pkl
+*.rnk
+*.gmt
+_cache*/
+_nested_cache*/
+
+# Generated figures and documents
+*.png
+*.tif
+*.tiff
+*.pdf
+*.docx
+*.zip
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+.env
+.DS_Store
+Thumbs.db
+~$*

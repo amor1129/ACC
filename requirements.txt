@@ -1,0 +1,18 @@
+# Python >= 3.11. Versions used for the revision analyses (pair-grouped CV, nested CV, sensitivity analyses):
+numpy>=1.26          # tested with 2.4
+pandas>=2.0          # tested with 2.3
+scipy>=1.11          # tested with 1.17
+scikit-learn>=1.4    # tested with 1.9 (StratifiedGroupKFold)
+statsmodels>=0.14
+matplotlib>=3.8
+seaborn>=0.13
+openpyxl>=3.1
+boruta>=0.4          # fully nested CV and feature selection
+tqdm
+networkx
+adjustText           # volcano labels (Section 2)
+shap                 # SHAP plots (Figures 1 and 2)
+dcurves              # decision curve analysis (Section 7)
+lifelines>=0.27      # TCGA survival
+autograd>=1.7        # required by lifelines with NumPy 2
+jupyter
