@@ -1,14 +1,13 @@
-"""Supplemental Figure S3 redrawn with ELISA concentrations as log2(ng/mL + 1), zeros included.
+"""Supplemental Figure S4 redrawn with ELISA concentrations as log2(ng/mL + 1), zeros included.
 
 Same layout and style as notebook ACC_final.ipynb cell 126. Changes: (1) boxplots use log2(x + 1) for all
 104 participants (cell 126 used log2(x) and dropped zero readings, 7 SNCA values); (2) y-axis label.
 Single-marker ROC curves and P values (Mann-Whitney) are rank-based and unchanged.
-Panel D is drawn twice:  _rawpanel = 3-protein logistic model on raw ng/mL (as in cell 114, AUC 0.921, as reported);
-                          _log2panel = the same model on log2(x + 1) inputs (as in the diagnostic models).
-Manuscript item: Supplemental Figure S3 (ELISA confirmation). Panel D: the reported in-sample panel AUC
-(0.921) is from the 3-protein logistic model on raw ng/mL ('rawpanel', as in the original notebook);
-'log2panel' is the same model on log2(x + 1) inputs (0.922).
-Usage: python figS3_elisa.py [DATA_DIR] [OUT_DIR]
+Panel D is drawn twice:  _log2panel = 3-protein logistic model on log2(x + 1) inputs, as in all diagnostic models
+                          (in-sample AUC 0.922; this is the published Supplemental Figure S4);
+                          _rawpanel = the same model on raw ng/mL (as in the original notebook cell 114, 0.921; superseded).
+Manuscript item: Supplemental Figure S4 (ELISA confirmation): FigS4_ELISA_log2panel.tiff.
+Usage: python figS4_elisa.py [DATA_DIR] [OUT_DIR]
 """
 import sys, pathlib
 import numpy as np, pandas as pd
@@ -86,6 +85,6 @@ for vname, pscore in variants.items():
         a.set_major_locator(MultipleLocator(0.2)); a.set_minor_locator(MultipleLocator(0.05))
     ax_roc.text(-0.09, 1.08, 'D', transform=ax_roc.transAxes, fontsize=FS_TITLE, fontweight='bold')
     fig.subplots_adjust(top=0.90, bottom=0.08, left=0.06, right=0.96)
-    fig.savefig(HERE / f'FigS3_ELISA_{vname}.tiff', dpi=600, bbox_inches='tight', pil_kwargs={'compression': 'tiff_lzw'})
-    fig.savefig(HERE / f'FigS3_ELISA_{vname}_preview.png', dpi=60, bbox_inches='tight')
+    fig.savefig(HERE / f'FigS4_ELISA_{vname}.tiff', dpi=600, bbox_inches='tight', pil_kwargs={'compression': 'tiff_lzw'})
+    fig.savefig(HERE / f'FigS4_ELISA_{vname}_preview.png', dpi=60, bbox_inches='tight')
     plt.close(fig)

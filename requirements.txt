@@ -1,3 +1,5 @@
+# R >= 4.3 (tested with 4.3.3) with Bioconductor packages limma 3.58.1 (scripts/limma_proteins.R) and
+# mixOmics 6.26.0 + BiocParallel (scripts/diablo_01_tune.R), and CRAN ggplot2, ragg, patchwork (scripts/diablo_02_figures.R).
 # Python >= 3.11. Versions used for the revision analyses (pair-grouped CV, nested CV, sensitivity analyses):
 numpy>=1.26          # tested with 2.4
 pandas>=2.0          # tested with 2.3
