@@ -2,6 +2,10 @@
 
 Manuscript items: restricted-cohort analyses (ACC without overt hormone excess vs matched NFA):
 limma, plasma-detectable candidates, stability selection, steroid comparisons, Supplemental Table S15.
+NOTE (R1 final): the subset limma here is a Python re-implementation without the within-pair correlation
+(723 proteins, 64 plasma candidates). The published Figure 3(a)-(c) uses the R limma model with
+duplicateCorrelation on Pair.ID (limma_proteins.R --restricted: 706 proteins, 688 lower / 18 higher,
+62 plasma candidates) and is drawn by figures_3_5_S5.py.
 The restricted-cohort model AUCs reported in the manuscript come from panel_cv.py (in-fold adjustment).
 ELISA is log2(x + 1) (revision); model results are identical to log10(x + 1).
 Usage:  python nf_subset_analysis.py [DATA_DIR] [OUT_DIR]

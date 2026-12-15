@@ -3,21 +3,22 @@
 Every outcome-dependent step is repeated inside each outer training fold:
   proteins  median imputation, MAD filter, limma (age, sex, centre), FDR < 0.05 and |FC| > 1.5,
             plasma-detectability filter, five-algorithm selection, two-up / two-down constraint
-  steroids  residualisation for age and sex (estimated in the training fold), Mann-Whitney FDR < 0.05 and VIP > 1,
+  steroids  residualisation for age, sex and centre (estimated in the training fold), Mann-Whitney FDR < 0.05 and VIP > 1,
             five-algorithm voting (selected by at least three)
   models    L2 logistic regression (C = 1) on standardised inputs
 Outer loop: pair-grouped 5-fold cross-validation, repeated REPS times (default 20).
 For comparison, the same folds are used for panel-conditional cross-validation with the
 panels fixed (FAP, SNCA, S100A12, PSG1 and the six steroid markers).
 
-2026-12-08 revision (TAE R1, Supplemental Table S5): steroid residualisation uses age and sex
-only (no centre term); the protein limma model keeps age, sex and centre as in the manuscript.
+2026-12-11 revision (TAE R1, Supplemental Table S5): steroid residualisation uses age, sex and
+centre, estimated in each training fold (default); 'agesex' gives the age + sex sensitivity analysis.
+The protein limma model uses age, sex and centre.
 AGES=clean (default) replaces the ages of HB00014631.csv with those of ACC_S_F_clean.csv
 (three samples differ); AGES=orig keeps HB00014631.csv ages.
 
 Manuscript item: Supplemental Table S5 (and Supplemental Figure S1, schematic).
-Reported values (20 repeats, clean ages, steroids age + sex): fully nested / panel-conditional AUC
-combined 0.940 / 0.956, protein 0.926 / 0.964, steroid 0.889 / 0.901.
+Reported values (20 repeats, clean ages, steroids age + sex + centre): fully nested / panel-conditional AUC
+combined 0.933 / 0.952, protein 0.926 / 0.964, steroid 0.868 / 0.869.
 Usage:  python nested_cv.py [DATA_DIR] [OUT_DIR] [REPS] [clean|orig] [agesex|agesexcentre]
 DATA_DIR must contain HB00014631.csv, ACC_plasma_log2.csv, ACC_S_F_clean.csv,
   Blood_immunoassay.csv, blood_ms_concentration.tsv
@@ -63,8 +64,8 @@ from tae_common import data_dir, out_dir
 DATA, HERE = data_dir(), out_dir()
 REPS = int(sys.argv[3]) if len(sys.argv) > 3 else 20
 AGES = sys.argv[4] if len(sys.argv) > 4 else 'clean'
-SCOV = sys.argv[5] if len(sys.argv) > 5 else 'agesex'      # 'agesexcentre' reproduces the previous S5
-TAG = AGES if SCOV == 'agesex' else f'{AGES}_{SCOV}'
+SCOV = sys.argv[5] if len(sys.argv) > 5 else 'agesexcentre'   # 'agesex': sensitivity analysis
+TAG = AGES if SCOV == 'agesexcentre' else f'{AGES}_{SCOV}'
 SEED = 42
 OUT = HERE / f'_nested_cache_{TAG}'
 OUT.mkdir(exist_ok=True)
@@ -100,7 +101,7 @@ if AGES == 'clean':
     npx['Age'] = _new
 COV = np.column_stack([npx.Age.values.astype(float), (npx.Sex == 2).astype(float).values,
                        (npx.Center == 'SNUH').astype(float).values])
-COV_S = COV[:, :2] if SCOV == 'agesex' else COV                   # steroid residualisation: age and sex only
+COV_S = COV[:, :2] if SCOV == 'agesex' else COV                   # steroid residualisation covariates
 print(f'{len(y)} participants ({int(y.sum())} ACC), {len(prot_all)} proteins '
       f'({int(plasma.sum())} plasma-detectable), {len(SFEAT)} steroid variables')
 

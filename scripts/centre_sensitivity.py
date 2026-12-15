@@ -5,8 +5,9 @@
     coefficients estimated in the training centre only and applied to the held-out centre.
     Reported for comparison: no covariate adjustment.
 (c) Within-centre discrimination: pair-grouped 5-fold CV x 20 inside each centre; pooled out-of-fold AUC,
-    mean +/- SD over repetitions. Steroids adjusted for age, sex and centre in the whole cohort (as stated
-    in the S17 footnote) and, as a sensitivity analysis, for age and sex within folds.
+    mean +/- SD over repetitions. Steroids adjusted for age and sex within each training fold (reported; centre is constant
+    within a centre, so this equals in-fold age + sex + centre). For comparison: age, sex and centre
+    estimated once in the whole cohort (values reported before the 2026-12-11 revision: 0.982 and 0.868).
 Participants: the 104 with complete ELISA data. ELISA log2(x + 1); logistic regression C = 1 on
 standardised inputs (scaler fitted on the training data).
 
@@ -40,11 +41,11 @@ loco = pd.DataFrame(loco)
 print('\n(b) leave-one-centre-out\n', loco.round(3).to_string(index=False))
 
 within = []
-# scheme 1 (S17 footnote): steroids adjusted for age, sex and centre once in the whole cohort
+# reported: in-fold age + sex; comparison: age, sex and centre once in the whole cohort
 Dc = D.copy()
 Dc[PANEL_STER] = residualise(D[PANEL_STER].values, D[COVARIATES['agesexcentre']].values, np.arange(len(D)))
-for scheme, DD, covs in [('age + sex + centre, whole cohort', Dc, []),
-                         ('age + sex, in-fold', D, COVARIATES['agesex'])]:
+for scheme, DD, covs in [('age + sex, in-fold (reported)', D, COVARIATES['agesex']),
+                         ('age + sex + centre, whole cohort', Dc, [])]:
     for centre in ['AMC', 'SNUH']:
         M = DD[DD.Center == centre].reset_index(drop=True)
         m, s, _ = pair_grouped_cv(M, ELISA3, PANEL_STER, covs, 'infold')

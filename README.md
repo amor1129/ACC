@@ -1,77 +1,110 @@
 # Plasma proteomic and steroid metabolomic signature of adrenocortical carcinoma — analysis code
 
-Code for the article *[title]* ([authors], *Therapeutic Advances in Endocrinology and Metabolism*, [year]; DOI of the article: [to be added]).
+Code for the article *[title]* ([authors], *Therapeutic Advances in Endocrinology and Metabolism*, [year]; DOI: [to be added]).
 
-Adrenocortical carcinoma (ACC, n = 53) and age- and sex-matched non-functioning adrenal adenoma (NFA, n = 53) from two centres were compared using Olink Explore HT plasma proteomics, LC-MS/MS plasma steroid profiling and ELISA confirmation of FAP, SNCA and S100A12. The repository contains the analysis notebook of the submitted and revised manuscript and the scripts for the analyses added in the revision.
+Adrenocortical carcinoma (ACC, n = 53) and age- and sex-matched nonfunctioning adrenal adenoma (NFA, n = 53) from two centres were compared using Olink Explore HT plasma proteomics, LC-MS/MS plasma steroid profiling and ELISA confirmation of FAP, SNCA and S100A12. This repository holds the analysis notebook and the scripts that produce the tables and figures of the revised manuscript (R1).
 
 **No participant-level data are included.** See [`data/README.md`](data/README.md) for the expected input files and the data availability statement.
 
 ## Contents
 
 ```
-notebooks/ACC_TAE_R1_analysis.ipynb   main notebook (Sections 1-9: original analyses; Section 10: revision analyses)
-scripts/tae_common.py                 shared conventions: paths, ELISA log2(x+1), in-fold covariate adjustment,
-                                      pair-grouped CV, .632+ bootstrap, matched-pair bootstrap
-scripts/panel_cv.py                   ELISA / steroid / combined models, full and restricted cohorts, SNCA-excluded models
-scripts/nested_cv.py                  fully nested cross-validation (Supplemental Table S5)
-scripts/nf_subset_analysis.py         restricted cohort: limma, plasma-detectable candidates, stability selection, steroids
+notebooks/ACC_TAE_R1_analysis.ipynb      original analysis notebook, cleaned and corrected for R1; calls the scripts
+scripts/tae_common.py                    shared conventions: paths, ELISA log2(x + 1), in-fold covariate adjustment,
+                                         pair-grouped CV, .632+ bootstrap, matched-pair bootstrap
+scripts/limma_proteins.R                 limma (R): ~ group + age + sex + centre, matched pair as random-effect block
+scripts/fig1a_fig2a_s8_volcano.py        protein and steroid volcano plots + PLS-DA, steroid signed-rank table
+scripts/final_model_table3_s13_s14_s21.py  diagnostic models (both cohorts), net benefit, calibration, final model
+scripts/panel_cv.py                      the same models with sensitivity adjustment schemes and SNCA-excluded models
+scripts/snca_exclusion_s22.py            AUC differences with and without SNCA
+scripts/nested_cv.py                     fully nested cross-validation
+scripts/nf_subset_analysis.py            restricted cohort: proteome, plasma-detectable candidates, PLS-DA, steroids
 scripts/functional_vs_nonfunctional_limma.py   proteome by hormonal status of ACC
-scripts/antihypertensive_sensitivity.py        antihypertensive medication (Supplemental Table S28)
-scripts/centre_sensitivity.py         leave-one-centre-out and within-centre validation (Supplemental Table S17)
-scripts/block_plsda.py                multi-block PLS-DA without averaging, within-group correlations (S10, Figure S2)
-scripts/tcga_combination_survival.py  TCGA-ACC survival of the panel genes (public data)
-scripts/fig1_volcano.py, fig4_three_group.py, figS3_elisa.py   revised figures
-data/README.md                        description of the (non-public) input files
+scripts/marker_level_tests.py            three-group, stage and tumour-size tests of the nine markers
+scripts/figure4.py, figureS6.py, figures_3_5_S5.py, figS4_elisa.py, figS7_pca.py   figures
+scripts/antihypertensive_sensitivity.py  antihypertensive medication
+scripts/centre_sensitivity.py            leave-one-centre-out and within-centre validation
+scripts/centre_prediction_s28a.py        prediction of recruiting centre within diagnostic groups
+scripts/diablo_01_tune.R, diablo_02_figures.R   DIABLO (mixOmics block.splsda): tuning, final model, CV performance; figure
+scripts/tcga_combination_survival.py     TCGA-ACC/GTEx expression and survival (public data)
+scripts/protein_stability_methods_settings.py  comparison only: CFS / Boruta 500 settings (not used for the panel)
+data/README.md                           description of the (non-public) input files
 ```
+
+## Manuscript items and code
 
 | Manuscript item | Code |
 |---|---|
 | Table 1 | notebook §1 |
-| Figure 1; Supplemental Tables S2–S4, S18 | notebook §2, §9; `fig1_volcano.py` |
-| Figure 2; Supplemental Tables S6–S9 | notebook §3, §9 |
-| Combined-model table and ROC figure; Supplemental Tables S13–S14, Figure S4 | `panel_cv.py` (full cohort); notebook §7 |
-| Restricted cohort (ACC without overt hormone excess vs matched NFA); Supplemental Table S15 | `panel_cv.py` (restricted), `nf_subset_analysis.py` |
-| Supplemental Table S5, Figure S1 (fully nested CV) | `nested_cv.py` |
-| Supplemental Table S10, Figure S2 (multi-block) | `block_plsda.py` |
-| Supplemental Figure S3; Tables S11–S12 (ELISA) | notebook §6; `figS3_elisa.py` |
-| Figure 4; Supplemental Table S16 | notebook §8; `fig4_three_group.py` |
-| Supplemental Table S17 (centre) | `centre_sensitivity.py` |
-| Supplemental Table S24 (SNCA excluded) | `panel_cv.py` |
-| Supplemental Table S28 (antihypertensives) | `antihypertensive_sensitivity.py` |
-| TCGA survival | `tcga_combination_survival.py` |
+| Table 2 (restricted cohort: ACC without overt hormone excess vs matched NFA) | `final_model_table3_s13_s14_s21.py` (cohort `restricted`) |
+| Table 3 | `final_model_table3_s13_s14_s21.py` (cohort `full`) |
+| Figure 1(a), Supplemental Figure S8, Supplemental Tables S6, S29 | `limma_proteins.R` → `fig1a_fig2a_s8_volcano.py` |
+| Figure 1(b)–(h); Supplemental Tables S2, S7–S9, S11 | notebook §2 |
+| Figure 2(a)–(b), Supplemental Table S13 | `fig1a_fig2a_s8_volcano.py` |
+| Figure 2(c)–(j); Supplemental Tables S14–S16 | notebook §3 |
+| Figure 3 | `limma_proteins.R --restricted`, `final_model_table3_s13_s14_s21.py` → `figures_3_5_S5.py` (`nf_subset_analysis.py`: earlier Python re-implementation, sensitivity only) |
+| Figure 4 | `marker_level_tests.py`, `figure4.py` |
+| Figure 5, Supplemental Figure S5; Supplemental Tables S22–S24 | `final_model_table3_s13_s14_s21.py` → `figures_3_5_S5.py` |
+| Supplemental Table S1 (steroid variables) | data dictionary (`data/README.md`) |
+| Supplemental Tables S3–S5, S18 (design, centre characteristics, Olink QC, ELISA kits) | descriptive; notebook §1 for S4 |
+| Supplemental Table S10, Supplemental Figure S1 | `nested_cv.py` (fully nested) and `panel_cv.py` (panel-conditional) |
+| Supplemental Table S12, Supplemental Figure S2 | `tcga_combination_survival.py` |
+| Supplemental Table S17, Supplemental Figure S3 | `diablo_01_tune.R` → `diablo_02_figures.R` |
+| Supplemental Tables S19–S20, Supplemental Figure S4 | notebook §6, `figS4_elisa.py` |
+| Supplemental Table S21 | `functional_vs_nonfunctional_limma.py` |
+| Supplemental Table S25, Supplemental Figure S6 | `marker_level_tests.py`, `figureS6.py` |
+| Supplemental Table S26 | `antihypertensive_sensitivity.py` |
+| Supplemental Table S27 | `panel_cv.py` → `snca_exclusion_s22.py` |
+| Supplemental Table S28(a) | `centre_prediction_s28a.py` |
+| Supplemental Table S28(b)–(c), Supplemental Figure S7 | `centre_sensitivity.py`, `figS7_pca.py` |
 
-## Methods conventions (revision)
+Some script names keep the supplemental table numbers of an earlier draft (for example `snca_exclusion_s22.py` produces Supplemental Table S27); the table above gives the current numbering.
 
-* ELISA concentrations: log2(ng/mL + 1); zero readings are kept. Models standardise their inputs, so results equal those with log10(x + 1).
-* Steroids: log2 values residualised for covariates by least squares. In cross-validation and bootstrap the coefficients are estimated in the training data only and applied to the held-out participants. Full cohort: age and sex. Restricted cohort: age, sex and centre. Leave-one-centre-out: age and sex estimated in the training centre.
-* Models: L2 logistic regression (C = 1) on standardised inputs.
-* Validation: pair-grouped 5-fold CV (matched pairs in the same fold), 20 repetitions with seeds 42–61; out-of-fold predictions pooled within each repetition; mean and SD of the AUC across repetitions. 95% CIs and model comparisons: bootstrap of matched pairs on mean out-of-fold probabilities (4000 resamples). Bootstrap .632+ with 1000 resamples.
-* Fully nested CV repeats every outcome-dependent step (filtering, five-algorithm selection, two-up/two-down rule, steroid adjustment and selection) inside each outer training fold.
+## Methods conventions
+
+* **Proteins.** Olink NPX (log2). 4860 proteins after excluding the lowest 10% by median absolute deviation. limma with age, sex and centre as covariates and the matched pair as a random-effect block (`duplicateCorrelation`), Benjamini–Hochberg FDR; differentially abundant at FDR < 0.05 and |fold change| > 1.5.
+* **Steroids.** 47 variables (21 steroids, 26 ratios of mass concentrations), log2. For panel derivation and the differential analysis: residuals of age and sex in the whole cohort; paired Wilcoxon signed-rank test in the 53 matched pairs with BH correction over the 47 variables. For the diagnostic models: residuals of age, sex and centre with coefficients estimated in each training fold or bootstrap sample (leave-one-centre-out: age and sex, estimated in the training centre).
+* **ELISA.** log2(ng/mL + 1); readings below the limit of detection are 0.
+* **Models.** L2 logistic regression (C = 1, scikit-learn default lbfgs solver) on inputs standardised with training-data mean and SD.
+* **Validation.** Pair-grouped 5-fold CV (matched pairs in the same fold), 20 repetitions (seeds 42–61); out-of-fold predictions pooled within each repetition; mean and SD of the AUC across repetitions. 95% CIs and model comparisons: bootstrap of matched pairs on the out-of-fold probabilities averaged across repetitions (4000 resamples). .632+ bootstrap with 1000 resamples. Fully nested CV repeats the outcome-dependent steps inside each outer training fold, with four simplifications (Supplemental Figure S1 legend): steroid values below the limit of quantification are imputed once beforehand, the protein limma model is re-implemented in Python without the within-pair correlation, steroid candidates are prefiltered by the Mann–Whitney U test, and each selection algorithm is applied once per training fold. Its P values (Supplemental Table S10), Supplemental Table S11 and Supplemental Table S27 use a patient-level bootstrap.
+* **DIABLO.** mixOmics `block.splsda` with the 20 stable proteins and the six steroid markers; design value (0–1), number of components and keepX tuned by 50 repeats of five-fold CV (balanced error rate, centroid distance), final model assessed by 100 repeats; parallel seed 42.
+* **Random seeds.** 42 for single analyses and bootstrap resampling, 42–61 for the 20 repetitions of cross-validation, 2024 for the bootstrap of Supplemental Table S27.
 
 ## Running
 
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-export TAE_DATA_DIR=/path/to/data                       # Windows PowerShell: $env:TAE_DATA_DIR="D:\path\to\data"
-export TAE_OUT_DIR=outputs
-python scripts/panel_cv.py "$TAE_DATA_DIR" outputs      # any script: python scripts/<name>.py DATA_DIR OUT_DIR
+# R >= 4.3 with Bioconductor limma:  BiocManager::install("limma")
+Rscript scripts/limma_proteins.R  /path/to/data outputs
+Rscript scripts/limma_proteins.R  /path/to/data outputs --restricted
+Rscript scripts/diablo_01_tune.R   /path/to/data outputs              # Bioconductor mixOmics
+Rscript scripts/diablo_02_figures.R outputs
+python scripts/fig1a_fig2a_s8_volcano.py /path/to/data outputs     # any script: python scripts/<name>.py DATA_DIR OUT_DIR
+python scripts/final_model_table3_s13_s14_s21.py /path/to/data outputs
+python scripts/nf_subset_analysis.py /path/to/data outputs
+python scripts/figures_3_5_S5.py /path/to/data outputs
 jupyter lab notebooks/ACC_TAE_R1_analysis.ipynb
 ```
 
-Approximate run times on a laptop: `panel_cv.py` 10 min, `nested_cv.py` 16 min (cached per repeat), `nf_subset_analysis.py` 5 min, the others under 1 min. Sections 1–9 of the notebook were developed in Google Colab (Python 3.12) and require the derived input files listed in `data/README.md`.
+Run times on a laptop: `panel_cv.py` and `final_model_table3_s13_s14_s21.py` about 10 min each, `nested_cv.py` about 16 min (cached per repeat), `nf_subset_analysis.py` about 5 min, the others under 1 min. Tested with Python 3.11 (pandas 2.3, scikit-learn 1.9) and R 4.3.3 (limma 3.58.1, mixOmics 6.26.0). `diablo_01_tune.R` takes about 20 min with 12 workers. Notebook sections 1–9 were first developed in Google Colab (Python 3.12).
 
 ## Reproducibility check
 
-Running the scripts on the study data gives the values reported in the revised manuscript, for example:
+On the study data the code gives the values of the revised manuscript, for example:
 
 | Analysis | Value |
 |---|---|
-| Full cohort, CV AUC (ELISA / steroid / combined) | 0.903 / 0.909 / 0.960 |
-| Restricted cohort, CV AUC with in-fold age, sex and centre adjustment (ELISA / steroid / combined) | 0.899 / 0.761 / 0.917 |
-| Fully nested CV, combined / protein / steroid (panel-conditional) | 0.940 / 0.926 / 0.889 (0.956 / 0.964 / 0.901) |
-| Multi-block components, r pooled / within group | 0.60 / 0.13 |
-| Leave-one-centre-out, combined (train SNUH→AMC / AMC→SNUH); within-centre AMC / SNUH | 1.000 / 0.905; 0.982 / 0.868 |
+| Differentially abundant proteins (full cohort) | 805: 42 higher, 763 lower in ACC |
+| Steroid variables at FDR < 0.05 (paired signed-rank, 47 variables) | 19 |
+| Differentially abundant proteins, restricted cohort (Figure 3(a)) | 706: 18 higher, 688 lower; 62 plasma-measurable |
+| ELISA panel, in-sample / .632+ AUC (full cohort) | 0.922 / 0.914 |
+| Full cohort, CV AUC (ELISA / steroid / combined) | 0.903 / 0.872 / 0.956 |
+| Restricted cohort, CV AUC (ELISA / steroid / combined) | 0.899 / 0.761 / 0.917 |
+| Fully nested CV (combined / protein / steroid) | 0.933 / 0.926 / 0.868 |
+| Leave-one-centre-out, combined (train SNUH → AMC / AMC → SNUH); within-centre AMC / SNUH | 1.000 / 0.905; 0.975 / 0.893 |
+| PCA of the nine markers, PC1 |r| with diagnosis / centre | 0.73 / 0.38 |
+| Centre prediction with diagnosis held constant, nine markers (within NFA / ACC) | 0.820 / 0.900 |
 
 ## Licence and citation
 

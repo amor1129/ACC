@@ -5,10 +5,11 @@ Manuscript items: combined-model table and ROC figure (full cohort), restricted-
 (net benefit / calibration use the mean out-of-fold probabilities saved here), S24 (SNCA-excluded models).
 
 Covariate adjustment of the steroid inputs (proteins are never adjusted):
-  full cohort, as reported         age + sex, estimated once in the analysed cohort ('cohort')
-  full cohort, sensitivity         age + sex in-fold;  age + sex + centre in-fold
-  restricted cohort, as reported   age + sex + centre, estimated in each training fold / bootstrap sample
-  restricted cohort, sensitivity   age + sex in the analysed cohort
+  as reported (both cohorts)       age + sex + centre, estimated in each training fold / bootstrap sample
+  sensitivity                      full cohort: age + sex once in the analysed cohort (original submission),
+                                   age + sex in-fold; restricted cohort: age + sex in the analysed cohort
+2026-12-11 revision: the full-cohort results reported in the revised manuscript (Tables 2 and 3,
+Figure 5, S13, S14, S22) use in-fold age + sex + centre, as in the restricted cohort.
 Validation: apparent AUC, .632+ bootstrap (1000), pair-grouped 5-fold CV x 20, pair bootstrap
 (4000) for the CI of the CV AUC and for model comparisons.
 
@@ -35,9 +36,9 @@ COMPARISONS = [('Combined ELISA3 + steroid6', 'ELISA 3 proteins'),
                ('Combined without SNCA', 'Combined ELISA3 + steroid6'),
                ('ELISA 2 (FAP + S100A12)', 'ELISA 3 proteins')]
 # (cohort, covariates, adjustment, reported in the manuscript?)
-SCHEMES = [('full', 'agesex', 'cohort', True),
+SCHEMES = [('full', 'agesex', 'cohort', False),
            ('full', 'agesex', 'infold', False),
-           ('full', 'agesexcentre', 'infold', False),
+           ('full', 'agesexcentre', 'infold', True),
            ('restricted', 'agesexcentre', 'infold', True),
            ('restricted', 'agesex', 'cohort', False)]
 
